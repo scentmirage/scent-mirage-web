@@ -1,9 +1,11 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SCENT MIRAGE 蜃境 ｜ 香港獨立調香室・商業空間香氣設計・企業香氣體驗</title>
+  <meta name="description" content="SCENT MIRAGE 蜃境 — 香港獨立調香室，由主理調香師 Ethan Cheng 主理。提供自家五行系列香水及無火擴香、流動香水吧 Perfume Bar、企業香氣客製禮品訂製及調香 Workshop。">
+  <link rel="canonical" href="https://www.scentmiragelab.com/">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -66,6 +68,16 @@ html_content = """<!DOCTYPE html>
       background-size: 16px 16px;
     }
 
+    /* 暗調侘寂影像濾鏡：讓自然光實拍圖融入深墨綠與古銅金氛圍 */
+    .atelier-photo {
+      filter: brightness(0.86) contrast(1.06) saturate(0.88);
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+    }
+    .group:hover .atelier-photo {
+      transform: scale(1.03);
+      filter: brightness(0.92) contrast(1.08) saturate(0.92);
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -82,7 +94,7 @@ html_content = """<!DOCTYPE html>
     const { useState } = React;
 
     // ==========================================
-    // 1. 品牌與四大核心業務資料源 (SSOT - 可集中修改)
+    // 1. 品牌、圖片素材與四大核心業務資料源 (SSOT)
     // ==========================================
     const BRAND = {
       studioTag: "香港獨立調香室 ｜ BESPOKE SCENT STUDIO",
@@ -91,11 +103,22 @@ html_content = """<!DOCTYPE html>
       perfumer: "Ethan Cheng",
       heroSubtitle: "主理調香師 Ethan Cheng — 以侘寂美學與當代型格，將調香工藝融入日常與商業場景。",
       manifesto: "Scent is the mirror of inner peace.",
+      domain: "https://www.scentmiragelab.com",
       bni: "BNI AMPLIFY 創始會員",
       whatsapp: "85261314101",
       email: "scentmirage.hk@gmail.com",
       instagramUrl: "https://www.instagram.com/scentmirage.lab",
       instagramHandle: "@scentmirage.lab",
+    };
+
+    // 已上傳至 GitHub images/ 資料夾的真實攝影素材
+    const IMAGES = {
+      heroLab: "/images/hero-lab.jpg",
+      perfumeBar: "/images/perfume-bar.jpg",
+      corporateBottles: "/images/corporate-bottles.jpg",
+      workshopMain: "/images/workshop-main.jpg",
+      workshopSelect: "/images/workshop-select.jpg",
+      scentRack: "/images/scent-rack.jpg",
     };
 
     // 01｜自家「五行系列」香水及無火擴香（依木火土金水相生順序）
@@ -213,6 +236,25 @@ html_content = """<!DOCTYPE html>
       window.open(`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     };
 
+    // 帶優雅容錯的圖片元件（若某張圖路徑尚未就緒不會破圖）
+    function AtelierImage({ src, alt, className = "", overlayClass = "from-forest/85 via-forest/40 to-transparent" }) {
+      const [failed, setFailed] = useState(false);
+      if (failed) return null;
+      return (
+        <div className={`relative overflow-hidden bg-forest ${className}`}>
+          <img
+            src={src}
+            alt={alt}
+            onError={() => setFailed(true)}
+            className="w-full h-full object-cover atelier-photo"
+          />
+          {overlayClass && (
+            <div className={`absolute inset-0 bg-gradient-to-t ${overlayClass} pointer-events-none`}></div>
+          )}
+        </div>
+      );
+    }
+
     // ==========================================
     // 2. 頂部導航列
     // ==========================================
@@ -263,7 +305,7 @@ html_content = """<!DOCTYPE html>
     }
 
     // ==========================================
-    // 3. 首頁：頂部品牌主視覺 + 四大核心業務整合
+    // 3. 首頁：暗調實拍 Hero + 四大核心業務圖文卡片
     // ==========================================
     function HomeView({ onNavigate }) {
       const pillars = [
@@ -274,7 +316,8 @@ html_content = """<!DOCTYPE html>
           title: "自家「五行系列」香水及無火擴香",
           desc: "以東方五行相生哲學（木・火・土・金・水）為靈感，100% 獨立自主研發原創淡香水（EDP）與空間無火擴香，呈現克制、不張揚且富層次的現代東方氣息。",
           meta: "森 · 焱 · 垚 · 鑫 · 淼 ｜ 2027 陸續登場",
-          cta: "探索五行系列"
+          cta: "探索五行系列",
+          image: IMAGES.scentRack
         },
         {
           id: "perfumebar",
@@ -283,7 +326,8 @@ html_content = """<!DOCTYPE html>
           title: "流動香水吧 Perfume Bar（活動／婚宴）",
           desc: "把深墨綠與黃銅質感的 Speakeasy 調香吧台搬到活動現場。駐場調香師為賓客調和專屬香水，並即時印製刻有賓客名字、企業 Logo 或婚宴日期的瓶身標籤。",
           meta: "品牌活動 ・ 酒會 ・ 婚宴回禮",
-          cta: "查看方案與酒單"
+          cta: "查看方案與酒單",
+          image: IMAGES.perfumeBar
         },
         {
           id: "corporate",
@@ -292,7 +336,8 @@ html_content = """<!DOCTYPE html>
           title: "企業香氣客製禮品訂製",
           desc: "從專屬香氣配方研發、防水瓶身標籤設計，到隨瓶附上訂製《氣味處方箋》及完整成分標示，為企業週年慶、VIP 客戶答謝及節慶贈禮提供一站式香氛方案。",
           meta: "EDP 香水 ・ 香氣噴霧 ・ 無火擴香",
-          cta: "了解訂製與報價"
+          cta: "了解訂製與報價",
+          image: IMAGES.corporateBottles
         },
         {
           id: "workshop",
@@ -301,21 +346,33 @@ html_content = """<!DOCTYPE html>
           title: "調香 Workshop（企業／多人團課）",
           desc: "專為企業團隊、機構活動及私人包場設計的調香體驗課。透過試香卡聞香探索與比例調配，讓每位參加者親手調製專屬香氣作品。",
           meta: "企業 Team Building ・ 多人團課",
-          cta: "查看體驗流程"
+          cta: "查看體驗流程",
+          image: IMAGES.workshopMain
         }
       ];
 
       return (
         <div className="space-y-12 animate-fade-in">
-          {/* 頂部品牌與主視覺 (Hero Section) */}
-          <section className="relative bg-forestCard border border-hairline rounded-lg p-8 md:p-14 shadow-bar overflow-hidden">
-            <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-brass/10 blur-3xl pointer-events-none"></div>
-            <div className="absolute left-5 top-5 w-1.5 h-1.5 rounded-full bg-brass/60"></div>
-            <div className="absolute right-5 top-5 w-1.5 h-1.5 rounded-full bg-brass/60"></div>
-            <div className="absolute left-5 bottom-5 w-1.5 h-1.5 rounded-full bg-brass/60"></div>
-            <div className="absolute right-5 bottom-5 w-1.5 h-1.5 rounded-full bg-brass/60"></div>
+          {/* 頂部品牌與實拍背景主視覺 (Full-bleed Dark Atelier Hero) */}
+          <section className="relative bg-forestCard border border-hairline rounded-lg shadow-bar overflow-hidden min-h-[420px] md:min-h-[470px] flex items-center">
+            {/* 背景實拍圖 + 深墨綠漸層遮罩 */}
+            <div className="absolute inset-0">
+              <img
+                src={IMAGES.heroLab}
+                alt="SCENT MIRAGE 蜃境 調香工藝特寫"
+                className="w-full h-full object-cover object-center brightness-[0.42] contrast-[1.08] saturate-[0.85]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0E1613]/95 via-[#121C18]/80 to-[#121C18]/40"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#121C18]/90 via-transparent to-[#121C18]/40"></div>
+            </div>
 
-            <div className="relative max-w-3xl">
+            {/* 四角古銅金鉚釘裝飾 */}
+            <div className="absolute left-5 top-5 w-1.5 h-1.5 rounded-full bg-brass/70 z-10"></div>
+            <div className="absolute right-5 top-5 w-1.5 h-1.5 rounded-full bg-brass/70 z-10"></div>
+            <div className="absolute left-5 bottom-5 w-1.5 h-1.5 rounded-full bg-brass/70 z-10"></div>
+            <div className="absolute right-5 bottom-5 w-1.5 h-1.5 rounded-full bg-brass/70 z-10"></div>
+
+            <div className="relative z-10 p-8 md:p-14 max-w-3xl">
               <span className="font-cormorant text-xs tracking-[0.32em] uppercase text-brass block mb-3">
                 {BRAND.studioTag}
               </span>
@@ -332,20 +389,20 @@ html_content = """<!DOCTYPE html>
                 {BRAND.heroSubtitle}
               </p>
 
-              <p className="font-cormorant italic text-base md:text-lg tracking-[0.14em] text-brass mt-4">
+              <p className="font-cormorant italic text-base md:text-lg tracking-[0.14em] text-brassLight mt-4">
                 “{BRAND.manifesto}”
               </p>
 
               <div className="flex flex-wrap gap-3.5 mt-8">
                 <button
                   onClick={() => openWhatsApp("你好 Ethan，我想查詢 SCENT MIRAGE 蜃境的服務（流動香水吧／企業香氣客製禮品／調香 Workshop／五行系列）。")}
-                  className="px-6 py-3.5 bg-brass text-forest text-xs tracking-[0.2em] font-medium rounded-sm hover:bg-brassLight transition cursor-pointer"
+                  className="px-6 py-3.5 bg-brass text-forest text-xs tracking-[0.2em] font-medium rounded-sm hover:bg-brassLight transition cursor-pointer shadow-md"
                 >
                   預約流動香水吧／活動查詢 ➔
                 </button>
                 <a
                   href="#four-pillars"
-                  className="px-6 py-3.5 bg-transparent border border-brass/60 text-mist text-xs tracking-[0.2em] font-light rounded-sm hover:bg-forestLight hover:border-brass transition"
+                  className="px-6 py-3.5 bg-forest/60 backdrop-blur-sm border border-brass/60 text-mist text-xs tracking-[0.2em] font-light rounded-sm hover:bg-forestLight hover:border-brass transition"
                 >
                   探索四大核心業務
                 </a>
@@ -353,7 +410,7 @@ html_content = """<!DOCTYPE html>
             </div>
           </section>
 
-          {/* OUR 4 PILLARS 四大核心業務 */}
+          {/* OUR 4 PILLARS 四大核心業務（加入實拍質感縮圖橫幅） */}
           <section id="four-pillars" className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-hairline pb-4">
               <div>
@@ -369,29 +426,44 @@ html_content = """<!DOCTYPE html>
               </span>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid md:grid-cols-2 gap-6">
               {pillars.map((item) => (
                 <div
                   key={item.id}
                   onClick={() => onNavigate(item.id)}
-                  className="bg-forestCard/90 border border-hairline rounded-lg p-7 md:p-8 hover:border-brass hover:bg-forestLight/60 transition cursor-pointer flex flex-col justify-between group"
+                  className="bg-forestCard/90 border border-hairline rounded-lg overflow-hidden hover:border-brass hover:bg-forestLight/60 transition cursor-pointer flex flex-col justify-between group shadow-bar"
                 >
                   <div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="font-cormorant text-2xl text-brass font-medium">{item.num}</span>
-                      <span className="font-cormorant text-[11px] tracking-[0.25em] text-ash uppercase">
-                        {item.en}
-                      </span>
+                    {/* 卡片頂部暗調影像 */}
+                    <div className="relative h-48 sm:h-52 w-full overflow-hidden border-b border-hairline/60">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full h-full object-cover atelier-photo"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-forestCard via-forestCard/25 to-transparent"></div>
+                      <div className="absolute top-4 left-5 right-5 flex items-center justify-between">
+                        <span className="px-2.5 py-0.5 bg-forest/85 backdrop-blur-sm border border-brass/40 font-cormorant text-sm text-brassLight">
+                          {item.num}
+                        </span>
+                        <span className="px-2.5 py-0.5 bg-forest/75 backdrop-blur-sm font-cormorant text-[10px] tracking-[0.25em] text-mist/90 uppercase">
+                          {item.en}
+                        </span>
+                      </div>
                     </div>
-                    <h3 className="font-serif text-lg md:text-xl text-mist mt-3 group-hover:text-brassLight transition">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs md:text-sm text-ash leading-relaxed mt-3 font-light">
-                      {item.desc}
-                    </p>
+
+                    {/* 卡片文字區 */}
+                    <div className="p-7 pb-4">
+                      <h3 className="font-serif text-lg md:text-xl text-mist group-hover:text-brassLight transition">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs md:text-sm text-ash leading-relaxed mt-3 font-light">
+                        {item.desc}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-hairline/70 flex items-center justify-between gap-3">
+                  <div className="px-7 pb-6 pt-3 flex items-center justify-between gap-3">
                     <span className="text-[11px] text-brassLight/85 tracking-wider">
                       {item.meta}
                     </span>
@@ -492,18 +564,30 @@ html_content = """<!DOCTYPE html>
             ← 返回總覽
           </button>
 
-          <div className="bg-forestCard border border-hairline rounded-lg p-8 md:p-12 shadow-bar">
-            <span className="font-cormorant text-xs tracking-[0.3em] uppercase text-brass">
-              01 · IN-HOUSE COLLECTION
-            </span>
-            <h2 className="font-serif text-2xl md:text-4xl text-mist font-light leading-snug mt-3">
-              自家「五行系列」香水及無火擴香
-            </h2>
-            <p className="text-sm text-ash leading-relaxed mt-4 max-w-2xl font-light">
-              「三疊成象，萬物歸一。」以東方五行相生哲學（木・火・土・金・水）為靈感，100% 獨立自主研發原創淡香水（EDP）與空間無火擴香。摒棄喧囂甜膩，將五種自然能量凝練成克制、不張揚且富層次的現代東方氣息。
-            </p>
-            <div className="mt-6 pt-5 border-t border-hairline text-xs text-brassLight/90 font-light">
-              統一器物工藝構想：30ml EDP（15%–16% 濃度）｜高白料清透玻璃瓶身 ＋ 霧面拉絲鈦灰雕塑蓋 ＋ 啞光棉蠟繩 ＋ 深岩炭黑幾何燙印硬盒（附 A7 雙面香氛明信片）
+          <div className="grid lg:grid-cols-5 bg-forestCard border border-hairline rounded-lg overflow-hidden shadow-bar">
+            <div className="lg:col-span-3 p-8 md:p-11 flex flex-col justify-between">
+              <div>
+                <span className="font-cormorant text-xs tracking-[0.3em] uppercase text-brass">
+                  01 · IN-HOUSE COLLECTION
+                </span>
+                <h2 className="font-serif text-2xl md:text-4xl text-mist font-light leading-snug mt-3">
+                  自家「五行系列」香水及無火擴香
+                </h2>
+                <p className="text-sm text-ash leading-relaxed mt-4 font-light">
+                  「三疊成象，萬物歸一。」以東方五行相生哲學（木・火・土・金・水）為靈感，100% 獨立自主研發原創淡香水（EDP）與空間無火擴香。摒棄喧囂甜膩，將五種自然能量凝練成克制、不張揚且富層次的現代東方氣息。
+                </p>
+              </div>
+              <div className="mt-6 pt-5 border-t border-hairline text-xs text-brassLight/90 font-light">
+                統一器物工藝構想：30ml EDP（15%–16% 濃度）｜高白料清透玻璃瓶身 ＋ 霧面拉絲鈦灰雕塑蓋 ＋ 啞光棉蠟繩 ＋ 深岩炭黑幾何燙印硬盒（附 A7 雙面香氛明信片）
+              </div>
+            </div>
+            <div className="lg:col-span-2 min-h-[240px] relative border-t lg:border-t-0 lg:border-l border-hairline">
+              <img
+                src={IMAGES.scentRack}
+                alt="SCENT MIRAGE 蜃境 調香原料與試香"
+                className="w-full h-full object-cover atelier-photo"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-forestCard/80 via-transparent to-transparent"></div>
             </div>
           </div>
 
@@ -528,7 +612,6 @@ html_content = """<!DOCTYPE html>
 
           {/* 單款詳細概念卡（無實拍圖時以策展概念卡呈現） */}
           <div className="grid lg:grid-cols-5 gap-6 items-stretch">
-            {/* 左側：深岩炭黑包裝概念模擬卡 */}
             <div className="lg:col-span-2 bg-[#141517] border border-brass/40 rounded-lg p-8 flex flex-col justify-between min-h-[320px] relative shadow-bar">
               <div className="flex justify-between items-center text-[11px] tracking-[0.25em] text-ash">
                 <span>CONCEPT EDITION</span>
@@ -554,7 +637,6 @@ html_content = """<!DOCTYPE html>
               </div>
             </div>
 
-            {/* 右側：肌理紙質 A7 香氛明信片內容 */}
             <div className="lg:col-span-3 paper-texture text-ink rounded-lg p-8 md:p-10 shadow-paper border border-brass/40 flex flex-col justify-between">
               <div>
                 <div className="flex justify-between items-baseline border-b border-ink/15 pb-4">
@@ -639,20 +721,32 @@ html_content = """<!DOCTYPE html>
             ← 返回總覽
           </button>
 
-          <div className="bg-forestCard border border-hairline rounded-lg p-8 md:p-12 shadow-bar">
-            <span className="font-cormorant text-xs tracking-[0.3em] uppercase text-brass">
-              02 · BESPOKE PERFUME BAR
-            </span>
-            <h2 className="font-serif text-2xl md:text-4xl text-mist font-light leading-snug mt-3">
-              流動香水吧 Perfume Bar（活動／婚宴）
-            </h2>
-            <p className="text-sm text-ash leading-relaxed mt-4 max-w-2xl font-light">
-              把深墨綠與黃銅質感的 Speakeasy 調香吧台搬到活動現場。駐場調香師於現場為賓客調和專屬香水，並即時印製刻有賓客名字、企業 Logo 或婚宴日期的瓶身標籤，將嗅覺記憶化為最具品味的隨身回禮。
-            </p>
-            <div className="flex flex-wrap gap-3.5 mt-7">
-              <a href="#perfumebar-enquiry" className="px-6 py-3 bg-brass text-forest text-xs tracking-[0.2em] font-medium rounded-sm hover:bg-brassLight transition">
-                查詢活動檔期與報價 ➔
-              </a>
+          <div className="grid lg:grid-cols-5 bg-forestCard border border-hairline rounded-lg overflow-hidden shadow-bar">
+            <div className="lg:col-span-3 p-8 md:p-11 flex flex-col justify-between">
+              <div>
+                <span className="font-cormorant text-xs tracking-[0.3em] uppercase text-brass">
+                  02 · BESPOKE PERFUME BAR
+                </span>
+                <h2 className="font-serif text-2xl md:text-4xl text-mist font-light leading-snug mt-3">
+                  流動香水吧 Perfume Bar（活動／婚宴）
+                </h2>
+                <p className="text-sm text-ash leading-relaxed mt-4 font-light">
+                  把深墨綠與黃銅質感的 Speakeasy 調香吧台搬到活動現場。駐場調香師於現場為賓客調和專屬香水，並即時印製刻有賓客名字、企業 Logo 或婚宴日期的瓶身標籤，將嗅覺記憶化為最具品味的隨身回禮。
+                </p>
+              </div>
+              <div className="mt-7">
+                <a href="#perfumebar-enquiry" className="inline-block px-6 py-3 bg-brass text-forest text-xs tracking-[0.2em] font-medium rounded-sm hover:bg-brassLight transition">
+                  查詢活動檔期與報價 ➔
+                </a>
+              </div>
+            </div>
+            <div className="lg:col-span-2 min-h-[260px] relative border-t lg:border-t-0 lg:border-l border-hairline">
+              <img
+                src={IMAGES.perfumeBar}
+                alt="SCENT MIRAGE 蜃境 流動香水吧現場調香"
+                className="w-full h-full object-cover atelier-photo"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-forestCard/75 via-transparent to-transparent"></div>
             </div>
           </div>
 
@@ -835,19 +929,33 @@ html_content = """<!DOCTYPE html>
             ← 返回總覽
           </button>
 
-          <div className="bg-forestCard border border-hairline rounded-lg p-8 md:p-12 shadow-bar">
-            <span className="font-cormorant text-xs tracking-[0.3em] uppercase text-brass">
-              03 · CORPORATE BESPOKE GIFTS
-            </span>
-            <h2 className="font-serif text-2xl md:text-4xl text-mist font-light leading-snug mt-3">
-              企業香氣客製禮品訂製
-            </h2>
-            <p className="text-sm text-ash leading-relaxed mt-4 max-w-2xl font-light">
-              從專屬香氣配方研發、防水瓶身標籤設計，到隨瓶附上訂製《氣味處方箋》，為企業週年慶、VIP 客戶答謝及節慶贈禮提供一站式香氛方案。
-            </p>
-            <a href="#corporate-enquiry" className="inline-block mt-7 px-6 py-3 bg-brass text-forest text-xs tracking-[0.2em] font-medium rounded-sm hover:bg-brassLight transition">
-              索取企業客製報價 ➔
-            </a>
+          <div className="grid lg:grid-cols-5 bg-forestCard border border-hairline rounded-lg overflow-hidden shadow-bar">
+            <div className="lg:col-span-3 p-8 md:p-11 flex flex-col justify-between">
+              <div>
+                <span className="font-cormorant text-xs tracking-[0.3em] uppercase text-brass">
+                  03 · CORPORATE BESPOKE GIFTS
+                </span>
+                <h2 className="font-serif text-2xl md:text-4xl text-mist font-light leading-snug mt-3">
+                  企業香氣客製禮品訂製
+                </h2>
+                <p className="text-sm text-ash leading-relaxed mt-4 font-light">
+                  從專屬香氣配方研發、防水瓶身標籤設計，到隨瓶附上訂製《氣味處方箋》，為企業週年慶、VIP 客戶答謝及節慶贈禮提供一站式香氛方案。
+                </p>
+              </div>
+              <div className="mt-7">
+                <a href="#corporate-enquiry" className="inline-block px-6 py-3 bg-brass text-forest text-xs tracking-[0.2em] font-medium rounded-sm hover:bg-brassLight transition">
+                  索取企業客製報價 ➔
+                </a>
+              </div>
+            </div>
+            <div className="lg:col-span-2 min-h-[260px] relative border-t lg:border-t-0 lg:border-l border-hairline">
+              <img
+                src={IMAGES.corporateBottles}
+                alt="SCENT MIRAGE 蜃境 企業客製香水瓶身"
+                className="w-full h-full object-cover atelier-photo"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-forestCard/75 via-transparent to-transparent"></div>
+            </div>
           </div>
 
           {/* 一站式方案三大核心 */}
@@ -982,34 +1090,61 @@ html_content = """<!DOCTYPE html>
             ← 返回總覽
           </button>
 
-          <div className="bg-forestCard border border-hairline rounded-lg p-8 md:p-12 shadow-bar">
-            <span className="font-cormorant text-xs tracking-[0.3em] uppercase text-brass">
-              04 · SCENT WORKSHOPS
-            </span>
-            <h2 className="font-serif text-2xl md:text-4xl text-mist font-light leading-snug mt-3">
-              調香 Workshop（企業／多人團課）
-            </h2>
-            <p className="text-sm text-ash leading-relaxed mt-4 max-w-2xl font-light">
-              專為企業團隊、機構活動及私人包場設計的調香體驗課。透過試香卡聞香探索與比例調配，讓每位參加者親手調製專屬香氣作品。
-            </p>
-            <a href="#workshop-enquiry" className="inline-block mt-7 px-6 py-3 bg-brass text-forest text-xs tracking-[0.2em] font-medium rounded-sm hover:bg-brassLight transition">
-              查詢活動檔期與團課報價 ➔
-            </a>
+          <div className="grid lg:grid-cols-5 bg-forestCard border border-hairline rounded-lg overflow-hidden shadow-bar">
+            <div className="lg:col-span-3 p-8 md:p-11 flex flex-col justify-between">
+              <div>
+                <span className="font-cormorant text-xs tracking-[0.3em] uppercase text-brass">
+                  04 · SCENT WORKSHOPS
+                </span>
+                <h2 className="font-serif text-2xl md:text-4xl text-mist font-light leading-snug mt-3">
+                  調香 Workshop（企業／多人團課）
+                </h2>
+                <p className="text-sm text-ash leading-relaxed mt-4 font-light">
+                  專為企業團隊、機構活動及私人包場設計的調香體驗課。透過試香卡聞香探索與比例調配，讓每位參加者親手調製專屬香氣作品。
+                </p>
+              </div>
+              <div className="mt-7">
+                <a href="#workshop-enquiry" className="inline-block px-6 py-3 bg-brass text-forest text-xs tracking-[0.2em] font-medium rounded-sm hover:bg-brassLight transition">
+                  查詢活動檔期與團課報價 ➔
+                </a>
+              </div>
+            </div>
+            <div className="lg:col-span-2 min-h-[260px] relative border-t lg:border-t-0 lg:border-l border-hairline">
+              <img
+                src={IMAGES.workshopMain}
+                alt="SCENT MIRAGE 蜃境 調香工作坊實況"
+                className="w-full h-full object-cover atelier-photo"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-forestCard/75 via-transparent to-transparent"></div>
+            </div>
           </div>
 
-          {/* 體驗流程三步 */}
-          <div className="grid md:grid-cols-3 gap-4">
-            {[
-              ["STEP 01 · 聞香探索", "試香卡嗅覺辨識", "透過試香卡與精選香調樣本逐一試聞，發掘自己喜歡且舒適的氣味方向，無需任何調香背景。"],
-              ["STEP 02 · 比例調配", "結構平衡與實作", "了解香調配比邏輯，在調香師指導下按個人喜好調整比例，反覆試香微調出理想層次。"],
-              ["STEP 03 · 封存作品", "帶走專屬香氛與配方", "完成調配與裝瓶，隨附配方紀錄或專屬標籤，讓每位參加者帶走自己親手創作的作品。"]
-            ].map(([tag, title, desc]) => (
-              <div key={tag} className="bg-forestCard/80 border border-hairline rounded-lg p-6">
-                <span className="font-cormorant text-xs tracking-[0.2em] text-brass">{tag}</span>
-                <h3 className="font-serif text-base text-mist mt-2">{title}</h3>
-                <p className="text-xs text-ash leading-relaxed mt-2 font-light">{desc}</p>
-              </div>
-            ))}
+          {/* 體驗流程三步 + 實作特寫圖 */}
+          <div className="grid lg:grid-cols-5 gap-5 items-stretch">
+            <div className="lg:col-span-3 grid sm:grid-cols-3 gap-4">
+              {[
+                ["STEP 01 · 聞香探索", "試香卡嗅覺辨識", "透過試香卡與精選香調樣本逐一試聞，發掘自己喜歡且舒適的氣味方向，無需任何調香背景。"],
+                ["STEP 02 · 比例調配", "結構平衡與實作", "了解香調配比邏輯，在調香師指導下按個人喜好調整比例，反覆試香微調出理想層次。"],
+                ["STEP 03 · 封存作品", "帶走專屬香氛與配方", "完成調配與裝瓶，隨附配方紀錄或專屬標籤，讓每位參加者帶走自己親手創作的作品。"]
+              ].map(([tag, title, desc]) => (
+                <div key={tag} className="bg-forestCard/80 border border-hairline rounded-lg p-6">
+                  <span className="font-cormorant text-xs tracking-[0.2em] text-brass">{tag}</span>
+                  <h3 className="font-serif text-base text-mist mt-2">{title}</h3>
+                  <p className="text-xs text-ash leading-relaxed mt-2 font-light">{desc}</p>
+                </div>
+              ))}
+            </div>
+            <div className="lg:col-span-2 rounded-lg overflow-hidden border border-hairline relative min-h-[200px]">
+              <img
+                src={IMAGES.workshopSelect}
+                alt="SCENT MIRAGE 蜃境 挑選香精原液"
+                className="w-full h-full object-cover atelier-photo"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-forest/80 via-transparent to-transparent"></div>
+              <span className="absolute bottom-3 left-4 text-[11px] text-mist/90 tracking-wider font-light">
+                純粹嗅覺直覺探索 ・ 精準比例調配
+              </span>
+            </div>
           </div>
 
           {/* 收費參考與場地安排 */}
@@ -1159,9 +1294,3 @@ html_content = """<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Saved index.html successfully.")
