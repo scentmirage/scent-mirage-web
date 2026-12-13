@@ -73,10 +73,6 @@
   .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;flex-shrink:0}
   .brand .en{font-family:var(--latin);font-weight:600;letter-spacing:.22em;font-size:17px}
   .brand .zh{font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.3em}
-  .preview-pill{
-    font-size:11px;letter-spacing:.14em;color:var(--olive);
-    border:1px solid var(--sage);border-radius:999px;padding:2px 10px;white-space:nowrap;
-  }
   .nav-links{margin-left:auto;display:flex;gap:28px;align-items:center}
   .nav-links a{
     text-decoration:none;font-size:14px;letter-spacing:.12em;color:var(--ink-soft);
@@ -100,7 +96,6 @@
     .nav-links a{padding:13px 2px;border-bottom:1px solid var(--line);font-size:15px}
     .nav-links a.cta{margin-top:14px;text-align:center;border-bottom:none;padding:13px 20px}
     .menu-btn{display:block}
-    .preview-pill{display:none}
   }
 
   /* ---------- hero ---------- */
@@ -464,7 +459,6 @@
     <a class="brand" href="#top" aria-label="Scent Mirage 蜃境">
       <span class="en">SCENT MIRAGE</span><span class="zh">蜃境</span>
     </a>
-    <span class="preview-pill">新網站預覽版</span>
     <div class="lang-switch" role="group" aria-label="語言 / Language">
       <button type="button" data-lang="zh" aria-pressed="true">中文</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -860,7 +854,6 @@
     </div>
     <div class="footer-base">
       <span>© 2026 SCENT MIRAGE 蜃境 · 香港獨立調香室</span>
-      <span>此為新網站預覽版，尚未取代現有網站</span>
     </div>
   </div>
 </footer>
@@ -1050,7 +1043,6 @@
 
   // ---------- language switch (中 / EN; add a language by adding a dictionary) ----------
   var TEXT_EN = {
-    '新網站預覽版': 'New site preview',
     '五行系列': 'Five Elements',
     '香水吧': 'Perfume Bar',
     '企業禮品': 'Corporate Gifts',
@@ -1203,8 +1195,7 @@
     '告訴我們你的想法——一場婚禮、一次品牌活動、一份企業禮物，或只是一支屬於自己的香水。我們會親自回覆。': 'Tell us what you have in mind — a wedding, a brand event, a corporate gift, or simply a perfume of your own. We will reply personally.',
     '電郵查詢': 'Email us',
     '現有網站': 'Current website',
-    '© 2026 SCENT MIRAGE 蜃境 · 香港獨立調香室': '© 2026 SCENT MIRAGE 蜃境 · Independent perfumery, Hong Kong',
-    '此為新網站預覽版，尚未取代現有網站': 'This is a preview of the new website and has not yet replaced the current site'
+    '© 2026 SCENT MIRAGE 蜃境 · 香港獨立調香室': '© 2026 SCENT MIRAGE 蜃境 · Independent perfumery, Hong Kong'
   };
   var ATTR_EN = {
     '開啟選單': 'Open menu',
