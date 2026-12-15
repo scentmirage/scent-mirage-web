@@ -1460,7 +1460,15 @@
     x.font='76px serif';x.fillText(r.name,540,1010);
     x.font='42px serif';wrapText(x,r.desc,540,1160,780,68);
     x.fillStyle='#d8c49a';x.font='38px serif';x.fillText('五行香氣測驗',540,1580);x.fillText('scentmiragelab.com',540,1660);
-    const a=document.createElement('a');a.download='scent-mirage-quiz-'+resultKey+'.png';a.href=c.toDataURL('image/png');a.click();
+    c.toBlob(async function(blob){
+      const file=new File([blob],'scent-mirage-quiz-'+resultKey+'.png',{type:'image/png'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:'Scent Mirage 五行香氣測驗'});return;}catch(e){if(e && e.name==='AbortError')return;}
+      }
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.download=file.name;a.href=url;a.target='_blank';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    },'image/png');
   }
   function wrapText(x,text,cx,y,maxWidth,lineHeight){
     let line='';const chars=text.split('');
