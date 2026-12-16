@@ -471,6 +471,11 @@
   .quiz-result .glyph{font-family:var(--serif);font-size:76px;line-height:1;color:#17352b}
   .quiz-result h3{font-family:var(--serif);font-size:34px;margin:14px 0 8px;color:#17352b}
   .quiz-result p{max-width:560px;margin:0 auto 22px;line-height:1.8;color:#2d3a34}
+  .quiz-notes{max-width:560px;margin:0 auto 24px;text-align:left;border-top:1px solid rgba(23,53,43,.18);border-bottom:1px solid rgba(23,53,43,.18);padding:18px 4px;color:#17352b;line-height:1.9}
+  .quiz-notes .family{font-family:var(--serif);font-size:19px;margin-bottom:8px}
+  .quiz-notes b{color:#8a6d3b;font-weight:600;margin-right:14px}
+  .quiz-notes .feeling{margin-top:10px;font-family:var(--serif)}
+  .quiz-notes .fine{font-size:12px;color:#5b6a62;margin-top:6px}
   .quiz-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
   @media(max-width:560px){.quiz-card{padding:24px 18px}.quiz-question{font-size:23px}}
 </style>
@@ -1425,7 +1430,7 @@
     {q:'今日的你，最需要甚麼？',a:[['wood','重新出發的力量'],['fire','被看見的勇氣'],['earth','安定與歸屬'],['metal','專注與界線'],['water','休息與流動']]}
   ];
   const results={
-    wood:{glyph:'森',name:'森之靜｜Wood³',desc:'你今日像清晨森林：清醒、安靜，正在默默扎根。森的綠意與木質，正適合陪你穩步向前。'},
+    wood:{glyph:'森',name:'森之靜｜Wood³',desc:'你今日像清晨森林：清醒、安靜，正在默默扎根。森的綠意與木質，正適合陪你穩步向前。',notes:{family:'香調家族：綠意木質調',acts:[['破土','佛手柑、杜松、青葉'],['生長','無花果葉、乳香、陽光曬過的葉'],['扎根','檜木、維珍尼亞雪松、橡苔、愈創木、柔和麝香']],feeling:'先是新芽破土的脆綠，繼而木質慢慢浮現，像在光裡重新扎根。',fine:'試調方向，正式香調以定版為準。'}},
     fire:{glyph:'焱',name:'焱之燃｜Fire³',desc:'你今日有火光：熱情、直接，願意被看見。焱的濃烈與溫度，會放大你的存在感。'},
     earth:{glyph:'垚',name:'垚之穩｜Earth³',desc:'你今日像大地：可靠、溫暖，給人安定感。垚的沉穩與包容，正是你的力量。'},
     metal:{glyph:'鑫',name:'鑫之銳｜Metal³',desc:'你今日清晰俐落：重界線、重判斷。鑫的冷靜與精緻，會襯托你的高級感。'},
@@ -1440,14 +1445,16 @@
   function renderResult(){
     resultKey=Object.keys(scores).sort(function(a,b){return scores[b]-scores[a]})[0];
     const r=results[resultKey];
-    card.innerHTML='<div class="quiz-result"><div class="quiz-progress">YOUR SCENT TODAY</div><div class="glyph">'+r.glyph+'</div><h3>'+r.name+'</h3><p>'+r.desc+'</p><div class="quiz-actions"><button type="button" class="btn btn-solid" id="quizShare">分享結果</button><button type="button" class="btn btn-ghost" id="quizDownload">下載 Story 圖</button><a class="btn btn-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSfPmNi47Zij9hjIqfi9823Bq4hhiJiSRXIxdlQrHRXFD_6Y_A/viewform" target="_blank" rel="noopener">登記森預售通知</a><button type="button" class="btn btn-ghost" id="quizAgain">再測一次</button></div></div>';
+    const notesHtml=r.notes?'<div class="quiz-notes"><div class="family">'+r.notes.family+'</div>'+r.notes.acts.map(function(a){return '<div><b>'+a[0]+'</b>'+a[1]+'</div>'}).join('')+'<div class="feeling">'+r.notes.feeling+'</div><div class="fine">'+r.notes.fine+'</div></div>':'';
+    card.innerHTML='<div class="quiz-result"><div class="quiz-progress">YOUR SCENT TODAY</div><div class="glyph">'+r.glyph+'</div><h3>'+r.name+'</h3><p>'+r.desc+'</p>'+notesHtml+'<div class="quiz-actions"><button type="button" class="btn btn-solid" id="quizShare">分享結果</button><button type="button" class="btn btn-ghost" id="quizDownload">下載 Story 圖</button><a class="btn btn-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSfPmNi47Zij9hjIqfi9823Bq4hhiJiSRXIxdlQrHRXFD_6Y_A/viewform" target="_blank" rel="noopener">登記森預售通知</a><button type="button" class="btn btn-ghost" id="quizAgain">再測一次</button></div></div>';
     document.getElementById('quizAgain').addEventListener('click',function(){index=0;Object.keys(scores).forEach(function(k){scores[k]=0});renderQuestion();});
     document.getElementById('quizShare').addEventListener('click',shareResult);
     document.getElementById('quizDownload').addEventListener('click',downloadCard);
   }
   async function shareResult(){
     const r=results[resultKey];
-    const text='我今日的五行香氣是「'+r.name+'」。'+r.desc+' 你今日是哪一種香氣？https://www.scentmiragelab.com/#scent-quiz';
+    const notesText=r.notes?' '+r.notes.family+'。'+r.notes.acts.map(function(a){return a[0]+'：'+a[1]}).join('；')+'。':'';
+    const text='我今日的五行香氣是「'+r.name+'」。'+r.desc+notesText+' 你今日是哪一種香氣？https://www.scentmiragelab.com/#scent-quiz';
     if(navigator.share){try{await navigator.share({title:'Scent Mirage 五行香氣測驗',text:text,url:'https://www.scentmiragelab.com/#scent-quiz'});return;}catch(e){}}
     try{await navigator.clipboard.writeText(text);alert('分享文字已複製，可以貼到 Story 或訊息。');}catch(e){prompt('複製分享文字：',text);}
   }
@@ -1458,7 +1465,8 @@
     x.fillStyle='#f3efe6';x.font='54px serif';x.fillText('今日，你是哪一種香氣？',540,360);
     x.font='300px serif';x.fillText(r.glyph,540,820);
     x.font='76px serif';x.fillText(r.name,540,1010);
-    x.font='42px serif';wrapText(x,r.desc,540,1160,780,68);
+    x.font='42px serif';wrapText(x,r.desc,540,1120,780,62);
+    if(r.notes){x.fillStyle='#d8c49a';x.font='36px serif';x.fillText(r.notes.family,540,1320);x.fillStyle='#f3efe6';x.font='34px serif';r.notes.acts.forEach(function(a,i){x.fillText(a[0]+'　'+a[1],540,1390+i*52)});}
     x.fillStyle='#d8c49a';x.font='38px serif';x.fillText('五行香氣測驗',540,1580);x.fillText('scentmiragelab.com',540,1660);
     c.toBlob(async function(blob){
       const file=new File([blob],'scent-mirage-quiz-'+resultKey+'.png',{type:'image/png'});
